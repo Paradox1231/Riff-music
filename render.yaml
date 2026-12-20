@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: riff-music
+    runtime: docker
+    plan: free
+    numInstances: 1
+    autoDeployTrigger: "off"
+    healthCheckPath: /health
+    envVars:
+      - key: RIFF_PASSWORD
+        generateValue: true

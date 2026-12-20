@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f1011">
+<title>Riff — YouTube Music to MP3</title>
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="nav">
+<div class="logo"><svg viewBox="0 0 40 36" width="40" height="36" stroke="currentColor" stroke-linecap="round" stroke-width="5"><path d="M4 15v7m8-14v20m8-25v30m8-24v18m8-13v7"/></svg>Riff</div>
+<nav><button id="help"><i data-icon="help"></i>How it works</button><button id="history"><i data-icon="history"></i>History</button></nav>
+</div></header>
+<main>
+<section class="hero">
+<div class="copy"><h1>YouTube Music<br>to <span>MP3</span></h1>
+<p>Convert your licensed music to high-quality MP3s.</p></div>
+<div class="art" aria-hidden="true"><img class="record" src="/record.webp" alt=""><img class="sleeve" src="/sleeve.webp" alt=""></div>
+</section>
+<section class="card">
+<form id="converter">
+<div class="tabs">
+<button type="button" aria-pressed="true" id="linkTab"><i data-icon="link"></i>YouTube link</button>
+<button type="button" aria-pressed="false" id="fileTab"><i data-icon="upload"></i>Upload file</button>
+</div>
+<div class="input" id="linkPanel">
+<svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="14" fill="#ff1032"/><circle cx="14" cy="14" r="9.3" stroke="white" fill="none"/><path d="M11.6 9.5V18.5L19 14Z" fill="white"/></svg>
+<input type="url" id="url" placeholder="Paste a YouTube Music link" aria-label="YouTube Music link" autocomplete="off" spellcheck="false">
+<button type="button" id="paste"><i data-icon="paste"></i>Paste</button></div>
+<label class="input file" id="filePanel" hidden><i data-icon="upload"></i><span id="filename">Drop an audio or video file here</span><b>Browse</b><input type="file" id="file" accept="audio/*,video/*,.m4a,.flac,.opus,.webm,.mkv"></label>
+<div class="actions">
+<label class="quality"><i data-icon="sliders"></i><span>Quality</span><strong id="rate">320 kbps</strong><i data-icon="down"></i><select id="bitrate" aria-label="MP3 bitrate"><option value="320">320 kbps</option><option value="256">256 kbps</option><option value="192">192 kbps</option><option value="128">128 kbps</option></select></label>
+<button class="primary" id="convert">Convert to MP3<i data-icon="arrow"></i></button>
+</div>
+</form>
+<div id="progress" hidden><div class="spin"></div><h2 id="status" role="status"></h2><button id="cancel">Cancel</button></div>
+<div id="result" hidden><i data-icon="check"></i><h2>Your MP3 is ready</h2><p id="track"></p><audio controls></audio><div class="actions"><button id="reset">Convert another</button><a class="primary" id="download"><i data-icon="download"></i>Download MP3</a></div></div>
+<div id="error" role="alert" hidden></div>
+</section>
+<p class="notice"><i data-icon="shield"></i>Only convert music you own or have permission to download.</p>
+</main>
+<dialog><div class="top"><h2></h2><button aria-label="Close" id="close"><i data-icon="close"></i></button></div>
+<section id="guide">
+<ol><li><strong>Add your track</strong><p>Paste a public YouTube Music or YouTube video link, or upload your own audio or video file up to 50 MB. Playlists and sign-in protected tracks aren't supported.</p></li>
+<li><strong>Choose a bitrate</strong><p>Choose 320 kbps for the highest output bitrate or 128 kbps for a smaller file. Increasing the bitrate can't restore missing detail.</p></li>
+<li><strong>Convert and download</strong><p>Preview the MP3, then save it to your device. Files are processed temporarily on the server. History stores track names and conversion details in this browser.</p></li></ol>
+</section>
+<section id="recent"><div id="list"></div><button id="clear">Clear history</button></section>
+</dialog>
+</body></html>
