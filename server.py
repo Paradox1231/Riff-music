@@ -86,6 +86,8 @@ def import_track(track, directory, source):
     ], cwd=directory, capture_output=True, timeout=150)
     if b"Tunnel connection failed: 403" in result.stderr:
         raise ValueError("This server’s network blocks YouTube. Upload your original file.")
+    if b"sign in to confirm" in result.stderr.lower() or b"http error 429" in result.stderr.lower():
+        raise ValueError("YouTube is rejecting requests from this server. No audio was downloaded.")
     if result.returncode or not source.exists() or not result.stdout.strip():
         raise ValueError("Couldn’t import this track. Check that it’s public and under an hour, or upload your own file.")
     return json.loads(result.stdout.splitlines()[-1])

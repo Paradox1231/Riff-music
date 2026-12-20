@@ -76,8 +76,15 @@ function view(id){
  error()
 }
 const player=document.querySelector('audio')
+let readyFile
+$('saveIOS').onclick=async()=>{
+ error()
+ try { await navigator.share({files:[readyFile]}) }
+ catch(e){ if(e.name!=='AbortError') error('Open Riff in Safari and tap Download MP3.') }
+}
 $('cancel').onclick=()=>request.abort()
 $('reset').onclick=()=>{
+ readyFile=null
  player.pause()
  URL.revokeObjectURL(player.src)
  player.removeAttribute('src')
@@ -115,9 +122,14 @@ $('converter').onsubmit=async event=>{
   $('track').textContent=name+' · '+rate+' kbps · '+(audio.size/1048576).toFixed(2)+' MB'
   $('download').download=name
   player.src=$('download').href=URL.createObjectURL(audio)
+  readyFile=new File([audio],name,{type:'audio/mpeg'})
+  let shareable=false
+  try{shareable=Boolean(navigator.share && navigator.canShare?.({files:[readyFile]}))}catch{}
+  $('saveIOS').hidden=$('iosHelp').hidden=!shareable
   entries=[{name,date:Date.now(),rate},...entries].slice(0,30)
   save()
   view('result')
+  $('result').scrollIntoView({block:'nearest'})
  }catch(e){
   view('converter')
   if(e.name!=='AbortError') error('Could not finish the request. Check your connection and try again.')

@@ -114,3 +114,8 @@ nav{gap:12px}
 @media(min-width:761px) and (max-width:1120px){.art{right:1.5%}}
 @media(max-width:370px){#url{font-size:13px}}
 html{overflow-x:clip}
+#result .actions{justify-content:center;flex-wrap:wrap}
+#saveIOS{padding:16px 18px;border:1px solid #ffffff40;border-radius:12px}
+#iosHelp{font-size:14px;margin-top:12px}
+#reset{margin-top:20px}
+@media(max-width:480px){#result .actions{gap:10px}#url{font-size:16px}}
