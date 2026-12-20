@@ -1,0 +1,8 @@
+#action{color:inherit}
+#hint,.credit{font-size:14px;margin-top:15px}
+#prepare,#recording{padding-top:16px;line-height:1.55}
+#prepare li{margin:9px 0;color:#ceced4}
+#prepare a,.credit a{color:var(--accent);font-size:inherit}
+#clock{margin-left:8px;font-variant-numeric:tabular-nums}
+#track{overflow-wrap:anywhere}
+@media(max-width:480px){#hint{font-size:13px}#prepare,#recording{font-size:14px}}
