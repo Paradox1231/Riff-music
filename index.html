@@ -6,8 +6,9 @@
 <meta name="theme-color" content="#0f1011">
 <title>Riff — YouTube Music to MP3</title>
 <link rel="stylesheet" href="public/style.css">
-<script defer src="pages/player.js"></script>
-<link rel="stylesheet" href="pages/pages.css">
+<script defer src="pages/library.js"></script>
+<script defer src="pages/player.js?v=2"></script>
+<link rel="stylesheet" href="pages/pages.css?v=2">
 </head>
 <body>
 <header><div class="nav">
@@ -31,7 +32,9 @@
 <input type="url" id="url" placeholder="Paste a YouTube Music link" aria-label="YouTube Music link" autocomplete="off" spellcheck="false">
 <button type="button" id="paste"><i data-icon="paste"></i>Paste</button></div>
 <label class="input file" id="filePanel" hidden><i data-icon="upload"></i><span id="filename">Audio or video file</span><b>Browse</b><input type="file" id="file" accept="audio/*,video/*,.m4a,.flac,.opus,.webm,.mkv"></label>
-<p id="hint"></p>
+<p id="hint" aria-live="polite"></p>
+<label id="pair" hidden><input type="checkbox" id="remember">Keep the MP3 in this browser for this link</label>
+<a id="sourceHelp" hidden href="https://support.google.com/youtube/answer/56100?co=GENIE.Platform%3DiOS&amp;hl=en" target="_blank" rel="noopener noreferrer">How to save your own YouTube uploads</a>
 <div class="actions">
 <label class="quality"><i data-icon="sliders"></i><span>Quality</span><strong id="rate">320 kbps</strong><i data-icon="down"></i><select id="bitrate" aria-label="MP3 bitrate"><option value="320">320 kbps</option><option value="256">256 kbps</option><option value="192">192 kbps</option><option value="128">128 kbps</option></select></label>
 <button class="primary" id="convert"><span id="action">Open track</span><i data-icon="arrow"></i></button>
@@ -50,7 +53,14 @@
 <div class="actions"><button id="discard">Discard</button><button id="finish" class="primary">Finish recording</button></div>
 </section>
 <div id="progress" hidden><div class="spin"></div><h2 id="status" role="status"></h2><button id="cancel">Cancel</button></div>
-<div id="result" hidden><i data-icon="check"></i><h2>Your MP3 is ready</h2><p id="track"></p><audio controls></audio><div class="actions"><button id="reset">Convert another</button><a class="primary" id="download"><i data-icon="download"></i>Download MP3</a></div></div>
+<div id="result" hidden><i data-icon="check"></i><h2>Your MP3 is ready</h2><p id="track"></p><audio controls></audio>
+<div class="actions" id="saveActions">
+<a class="primary" id="download"><i data-icon="download"></i>Download MP3</a>
+<button id="saveFile" hidden>Share / Save to Files</button>
+</div>
+<p id="saveHelp" hidden>In the share menu, choose Save to Files.</p>
+<p id="saved" role="status"></p>
+<div id="again"><button id="reset">Convert another</button><button id="forget" hidden>Remove saved MP3</button></div></div>
 <div id="error" role="alert" hidden></div>
 </section>
 <p class="notice"><i data-icon="shield"></i>Only record or convert music you have permission to copy.</p>
@@ -58,11 +68,12 @@
 <dialog><div class="top"><h2></h2><button aria-label="Close" id="close"><i data-icon="close"></i></button></div>
 <section id="guide">
 <ol>
+<li><strong>Save an MP3 on iPhone</strong><p>Choose Local file and select a track on your phone. Convert it, then tap Share / Save to Files. To find it later by URL, start on YouTube link, paste the link, choose your file and check the box to keep a copy. Only saved links can retrieve an MP3. Clearing browser data may remove these copies.</p></li>
 <li><strong>Record from a link</strong><p>Desktop Chrome and Edge can record a tab you choose while the track plays. Riff cannot fetch audio directly from a URL. iPhone and iPad cannot share tab audio.</p></li>
 <li><strong>Or choose a local file</strong><p>Use an audio file your browser can decode, such as WAV, MP3 or M4A. Some video formats also work. Limit 50 MB and 12 minutes. Protected playback may be silent.</p></li>
 <li><strong>Save your MP3</strong><p>Choose a bitrate before converting. Listen to the result, then download it. Audio stays on this device. History keeps filenames and details in this browser.</p></li></ol>
 <p class="credit">Encoded with <a href="https://lame.sourceforge.net/" target="_blank" rel="noopener">LAME</a> via <a href="https://github.com/zhuker/lamejs" target="_blank" rel="noopener">lamejs</a> · <a href="pages/COPYING.txt">License</a></p>
 </section>
-<section id="recent"><div id="list"></div><button id="clear">Clear history</button></section>
+<section id="recent"><div id="list"></div><button id="clear">Clear history</button><button id="clearFiles">Remove all saved MP3s</button><p id="cleared" role="status"></p></section>
 </dialog>
 </body></html>

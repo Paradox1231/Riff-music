@@ -6,3 +6,26 @@
 #clock{margin-left:8px;font-variant-numeric:tabular-nums}
 #track{overflow-wrap:anywhere}
 @media(max-width:480px){#hint{font-size:13px}#prepare,#recording{font-size:14px}}
+#pair{display:flex;align-items:center;gap:8px;color:#ddd;font-size:14px;cursor:pointer;margin-top:12px;text-align:left}
+#remember{accent-color:var(--accent);width:18px;height:18px;flex:none;margin:0}
+#sourceHelp{color:var(--accent);font-size:13px;margin-top:13px}
+#linkPanel + #filePanel{margin-top:14px}
+#linkPanel[hidden] + #filePanel{margin-top:0}
+#saveActions,#again{display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap}
+#saveFile{border:1px solid #ffffff40;border-radius:12px;padding:15px 20px}
+#saveHelp,#saved,#cleared{font-size:13px;margin-top:12px}
+#saved:empty,#cleared:empty{display:none}
+#again{margin-top:22px}
+#forget,#clearFiles{color:#ffbfbf;font-size:14px}
+#clearFiles{display:block;margin-top:20px}
+#result{padding-top:22px}
+#result h2{margin:10px auto}
+#result .primary svg{margin:0}
+@media(max-width:480px){
+ #pair{font-size:13px}
+ #url{font-size:16px}
+ #saveActions{gap:10px;margin-top:12px}
+ #again{gap:14px}
+ #again button{font-size:13px}
+ #result audio{height:44px}
+}

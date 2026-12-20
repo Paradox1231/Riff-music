@@ -10,7 +10,13 @@ No backend or new account is required. Use only music you own or are authorized 
 2. Pause and rewind the track. Return to Riff, press **Share music tab**, select the YouTube tab and enable **Share tab audio**. The browser asks for video and audio sharing together. Riff only records audio and never requests a microphone.
 3. Play the track. Stop sharing at the end or return to Riff and press **Finish recording**. Listen to the preview, then download the MP3. Audio from the whole tab is included, so watch for ads and autoplay. Protected playback may be silent.
 
-On iPhone, iPad or browsers without tab audio sharing, choose **Local file** and select a compatible recording or an original file. Limit 50 MB and 12 minutes. History is stored in this browser and can be cleared. Riff does not upload the audio.
+### iPhone and iPad
+
+Choose **Local file** and select your own recording or original file (50 MB, 12 minutes maximum). Convert and tap **Download MP3** or **Share / Save to Files** where available. If you uploaded a video to YouTube yourself, you can [save it to your phone](https://support.google.com/youtube/answer/56100?co=GENIE.Platform%3DiOS&hl=en) first.
+
+On browsers without tab sharing, **YouTube link** looks for an MP3 already saved locally by video ID. To associate a track, paste the link, choose the original file, check **Keep the MP3 in this browser for this link** and convert. Future pastes of the same link load the saved MP3. Riff cannot fetch the original media from a YouTube link alone.
+
+Riff does not upload the audio. Optional copies use IndexedDB in this browser origin. Sites on the same origin share storage. Use **History → Remove all saved MP3s** to erase them. Clearing history alone removes only conversion details. Keep your own backup as the browser can clear local data.
 
 The GitHub Pages entry point is index.html. It shares art, fonts and styling with the optional server version. The browser worker uses [LAME](https://lame.sourceforge.net/) via [lamejs 1.2.1](https://github.com/zhuker/lamejs). Unmodified JavaScript source and the license are in pages/lame.all.js and pages/COPYING.txt.
 

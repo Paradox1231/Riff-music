@@ -23,6 +23,7 @@ function save(){
 }
 const modal=document.querySelector('dialog')
 function openDialog(help){
+ $('cleared').textContent=''
  modal.querySelector('h2').textContent=help?'How it works':'Conversion history'
  $('guide').hidden=!help
  $('recent').hidden=help
@@ -46,28 +47,97 @@ function error(message=''){
  $('error').hidden=!message
  $('error').textContent=message
 }
+let lookupVersion=0, pairing=null, savedId=null, resultFile=null
 function tab(isFile){
  upload=isFile
  $('linkTab').setAttribute('aria-pressed',!upload)
  $('fileTab').setAttribute('aria-pressed',upload)
  $('linkPanel').hidden=upload
  $('url').disabled=upload
- $('filePanel').hidden=!upload
- $('action').textContent=upload?'Convert to MP3':'Open track'
- $('hint').textContent=upload?'Audio stays on your device. Up to 50 MB and 12 minutes.':canRecord?'Record while your track plays in a shared browser tab. No direct downloads.':'Tab recording requires desktop Chrome or Edge. On this device, choose Local file.'
- $('linkPanel').hidden=upload||!canRecord
- $('convert').parentElement.hidden=!upload&&!canRecord
+ refreshLink()
+}
+async function refreshLink(){
+ const version=++lookupVersion
+ pairing=null
  error()
+ $('remember').checked=false
+ $('pair').hidden=true
+ $('filePanel').hidden=!upload
+ $('convert').disabled=false
+ $('sourceHelp').hidden=upload||canRecord
+ $('action').textContent=upload?'Convert to MP3':canRecord?'Open track':'Find saved MP3'
+ $('hint').textContent=upload?'Choose a file on this device. Up to 50 MB and 12 minutes.':canRecord?'Record while your track plays in a shared browser tab. No direct downloads.':'Paste a link to find a saved MP3. New links need your own file once. Riff can’t download audio from YouTube.'
+ if(upload||canRecord) return
+ const link=trackUrl($('url').value)
+ if(!link) return
+ const id=new URL(link).searchParams.get('v')
+ $('convert').disabled=true
+ $('hint').textContent='Looking for a saved MP3 on this device…'
+ let track,available=true
+ try{ track=await library('get',id) }catch{available=false}
+ if(version!==lookupVersion) return
+ $('convert').disabled=false
+ if(track){
+   $('url').blur()
+   showResult(new Blob([track.bytes],{type:'audio/mpeg'}),track.name,track.rate,id)
+   return
+ }
+ pairing=id
+ $('filePanel').hidden=false
+ $('pair').hidden=!available
+ $('hint').textContent=available?'No MP3 saved for this link yet. Choose your original audio or video above to convert it.':'Storage is unavailable. Choose your original file to convert it without saving a browser copy.'
+ $('action').textContent='Convert to MP3'
+}
+$('clearFiles').onclick=async()=>{
+ if(!confirm('Remove all MP3 copies saved by Riff in this browser? Downloads in Files will stay on your device.')) return
+ try {
+  await library('clear')
+  $('cleared').textContent='Saved MP3 copies removed.'
+  savedId=null
+  $('forget').hidden=true
+  $('saved').textContent=''
+ }catch{ $('cleared').textContent='Couldn’t clear this browser’s saved MP3s.' }
+}
+$('forget').onclick=async()=>{
+ if(!savedId) return
+ try {
+   await library('delete',savedId)
+   savedId=null
+   $('forget').hidden=true
+   $('saved').textContent='Removed from this browser. You can still download this copy.'
+ }catch{ error('Couldn’t remove the saved MP3.') }
+}
+$('saveFile').onclick=async()=>{
+ error()
+ try{
+   await navigator.share({files:[resultFile]})
+ }catch(e){
+   if(e.name!=='AbortError') error('Sharing is unavailable here. Tap Download MP3 in Safari.')
+ }
+}
+function showResult(audio,name,rate,id=null){
+ $('track').textContent=name+' · '+rate+' kbps · '+(audio.size/1048576).toFixed(2)+' MB'
+ $('download').download=name
+ player.src=$('download').href=URL.createObjectURL(audio)
+ resultFile=new File([audio],name,{type:'audio/mpeg'})
+ let canShare=false
+ try{ canShare=!!(navigator.share && navigator.canShare?.({files:[resultFile]})) }catch{}
+ $('saveFile').hidden=$('saveHelp').hidden=!canShare
+ savedId=id
+ $('forget').hidden=!id
+ $('saved').textContent=id?'Saved in this browser for this link.':''
+ view('result')
+ $('result').scrollIntoView({block:'nearest'})
 }
 $('fileTab').onclick=()=>tab(true)
 $('linkTab').onclick=()=>tab(false)
 $('bitrate').onchange=()=>$('rate').textContent=$('bitrate').value+' kbps'
 $('paste').onclick=async()=>{
  $('url').focus()
- try { $('url').value=(await navigator.clipboard.readText()).trim();error() }
+ try { $('url').value=(await navigator.clipboard.readText()).trim();refreshLink() }
  catch { error('Clipboard access is unavailable. Paste directly into the link field.') }
 }
-$('url').oninput=()=>error()
+$('url').oninput=refreshLink
 $('file').onchange=()=>{
  $('filename').textContent=$('file').files[0]?.name||'Audio or video file'
  error()
@@ -88,11 +158,14 @@ $('reset').onclick=()=>{
  $('download').removeAttribute('href')
  $('url').value=$('file').value=''
  $('file').onchange()
+ resultFile=null
+ savedId=null
+ refreshLink()
  view('converter')
 }
 const compact=matchMedia('(max-width: 380px)')
 function fitPlaceholder(){
- $('url').placeholder=compact.matches?'Paste music link':'Paste a YouTube Music link'
+ $('url').placeholder=matchMedia('(max-width: 480px)').matches?'Paste music link':'Paste a YouTube Music link'
 }
 compact.addEventListener('change',fitPlaceholder)
 fitPlaceholder()
@@ -119,14 +192,14 @@ function trackUrl(value){
 
 $('converter').onsubmit=event=>{
   event.preventDefault()
-  if(upload){
+  if(upload||pairing){
     const file=$('file').files[0]
-    if(!file) return error('Audio or video file first.')
+    if(!file) return error('Choose an audio or video file first.')
     if(file.size>50*1024**2) return error('Choose a file under 50 MB.')
     convert(file,file.name.replace(/\.[^.]+$/,''),false)
     return
   }
-  if(!canRecord) return tab(true)
+  if(!canRecord) return error('Paste a link to a single YouTube Music track, or choose Local file.')
   const link=trackUrl($('url').value)
   if(!link) return error('Paste an HTTPS link to one YouTube Music track or YouTube video.')
   $('reopen').href=link
@@ -213,6 +286,7 @@ async function convert(file,title,trim){
   view('progress')
   $('status').textContent='Reading audio…'
   const rate=Number($('bitrate').value)
+  const keepId=pairing && $('remember').checked ? pairing : null
   const task=request=new AbortController()
   let worker
   const cleanup=()=>{worker?.terminate();worker=null}
@@ -232,7 +306,7 @@ async function convert(file,title,trim){
     const right=buffer.numberOfChannels>1?buffer.getChannelData(1).slice():null
     worker=new Worker('pages/encoder.js')
     worker.onerror=()=>fail('The MP3 encoder could not start. Refresh and try again.')
-    worker.onmessage=({data})=>{
+    worker.onmessage=async({data})=>{
       if(task.signal.aborted) return
       if(data.error) return fail(data.error)
       if(data.percent!==undefined){
@@ -241,12 +315,22 @@ async function convert(file,title,trim){
       }
       cleanup()
       const audio=data.audio, name=(title||'Track')+'.mp3'
-      $('track').textContent=name+' · '+rate+' kbps · '+(audio.size/1048576).toFixed(2)+' MB'
-      $('download').download=name
-      player.src=$('download').href=URL.createObjectURL(audio)
+      showResult(audio,name,rate)
+      if(keepId){
+        const current=resultFile
+        try {
+          await library('put',keepId,{bytes:await audio.arrayBuffer(),name,rate})
+          if(current===resultFile){
+            savedId=keepId
+            $('forget').hidden=false
+            $('saved').textContent='Saved in this browser. Paste this link again to download.'
+          }
+        } catch {
+          if(current===resultFile) $('saved').textContent='Couldn’t keep a browser copy. Download this MP3 now.'
+        }
+      }
       entries=[{name,date:Date.now(),rate},...entries].slice(0,30)
       save()
-      view('result')
     }
     worker.postMessage({left,right,rate,trim},right?[left.buffer,right.buffer]:[left.buffer])
   }catch{
